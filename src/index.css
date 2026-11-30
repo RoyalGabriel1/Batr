@@ -179,6 +179,16 @@
   animation: pop 150ms var(--ease-emphasized) both;
 }
 
+/* Hero carousel: the active dash fills left-to-right over one slide. */
+@keyframes hero-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rise,
   .pop {

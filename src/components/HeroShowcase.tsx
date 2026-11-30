@@ -56,11 +56,13 @@ export function HeroShowcase({ offers }: { offers: Offer[] }) {
 
   useEffect(() => {
     if (count < 2 || prefersReducedMotion) return;
-    const handle = window.setInterval(() => {
+    // Re-armed whenever the slide changes, so the timer and the dash
+    // progress bar always start together.
+    const handle = window.setTimeout(() => {
       setIndex((current) => (current + 1) % count);
     }, ROTATE_MS);
-    return () => window.clearInterval(handle);
-  }, [count, prefersReducedMotion]);
+    return () => window.clearTimeout(handle);
+  }, [count, index, prefersReducedMotion]);
 
   if (count === 0) return null;
 
@@ -112,6 +114,34 @@ export function HeroShowcase({ offers }: { offers: Offer[] }) {
             </Link>
           ))}
         </div>
+
+        {/* Slide progress: four dashes; the active one fills over the slide. */}
+        {count > 1 ? (
+          <div className="mt-2 flex items-center gap-2">
+            {offers.map((offer, position) => (
+              <button
+                key={offer.id}
+                type="button"
+                onClick={() => setIndex(position)}
+                aria-label={`Show offer ${position + 1}: ${offer.title}`}
+                aria-current={position === index}
+                className="relative h-1.5 w-10 overflow-hidden rounded-full bg-text-on-inverse/20 transition-colors hover:bg-text-on-inverse/35"
+              >
+                {position === index ? (
+                  <span
+                    key={index}
+                    className="absolute inset-0 origin-left rounded-full bg-accent-on-inverse"
+                    style={{
+                      animation: prefersReducedMotion
+                        ? "none"
+                        : `hero-progress ${ROTATE_MS}ms linear forwards`,
+                    }}
+                  />
+                ) : null}
+              </button>
+            ))}
+          </div>
+        ) : null}
       </div>
 
       {/* Right column: the sliding carousel. */}
@@ -148,22 +178,6 @@ export function HeroShowcase({ offers }: { offers: Offer[] }) {
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 left-0 hidden w-24 bg-linear-to-r from-bg-inverse to-transparent lg:block"
         />
-
-        <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-2 sm:left-auto sm:right-6">
-          {offers.map((offer, position) => (
-            <button
-              key={offer.id}
-              type="button"
-              onClick={() => setIndex(position)}
-              aria-label={`Show offer ${position + 1}`}
-              aria-current={position === index}
-              className={[
-                "h-2 rounded-full bg-bg-surface transition-all",
-                position === index ? "w-6" : "w-2 opacity-60",
-              ].join(" ")}
-            />
-          ))}
-        </div>
       </div>
     </section>
   );
